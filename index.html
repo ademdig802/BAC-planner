@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>برنامج البكالوريا</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#4f5bd5">
+<meta name="claude:search" content="برنامج أسبوعي للمراجعة على شكل تطبيق: اختيار اليوم، تعليم المهام المنجزة، شريط تقدم، وتعديل المهام وإضافتها. A weekly bac study planner and task checklist in Arabic.">
+<style>
+:root{box-sizing:border-box;color-scheme:light;--bg:#f4f5f9;--card:#fff;--ink:#181b24;--mute:#6b7080;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111319;--card:#1c1f29;--ink:#eef0f6;--mute:#9aa0b2}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111319;--card:#1c1f29;--ink:#eef0f6;--mute:#9aa0b2}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}
+h1{font-size:1.35rem;margin:0 0 12px}
+nav{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:0;border-radius:10px;padding:8px}
+nav button{font-size:.72rem;padding:10px 0}
+nav .on{background:#4f5bd5;color:#fff}
+progress{width:100%;height:10px;margin-top:14px;accent-color:#2e9e6b}
+small{color:var(--mute)}
+.t{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:14px;border-inline-start:6px solid var(--c);padding:12px;margin:8px 0}
+.t div{flex:1;min-width:0}
+.t input[type=checkbox]{width:24px;height:24px;accent-color:var(--c)}
+.t.done b{text-decoration:line-through;opacity:.5}
+.t .f{width:100%;background:var(--bg);margin:2px 0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.bar button{flex:1}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:12px}
+.tabs button{font-size:.75rem;padding:8px 0}
+button.on{background:#4f5bd5;color:#fff}
+.card{background:var(--card);border-radius:14px;padding:12px;margin:8px 0}
+.card input,.card select,.card textarea{background:var(--bg);width:100%;margin:4px 0}
+textarea{font:inherit;color:inherit;border:0;border-radius:10px;padding:8px;min-height:80px}
+.big{font-size:3.5rem;text-align:center;font-variant-numeric:tabular-nums}
+a{display:block;color:inherit;background:var(--card);border-radius:12px;padding:12px;margin:8px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>📚 برنامج البكالوريا</h1>
+<div class="card" id="cd"></div>
+<div class="tabs" id="tabs"></div>
+<section id="v0">
+<div class="bar" id="modes"></div>
+<nav id="days" style="margin-top:8px"></nav>
+<progress id="pg" max="1" value="0"></progress>
+<small id="count"></small>
+<div id="list"></div>
+<div class="bar"><button id="edit"></button><button id="add">➕ مهمة</button><button id="clear">🔄 تصفير</button></div>
+</section>
+<section id="v1" hidden>
+<div class="card"><div class="big" id="clock">50:00</div><small id="phase"></small>
+<div class="bar"><button id="go">▶️ ابدأ 50/10</button><button id="stop">⏹️ إيقاف</button></div></div>
+<div class="card">📝 موضوع كامل بالتوقيت (بالدقائق)<input id="mins" type="number" inputmode="numeric" value="210"><button id="exam">ابدأ الموضوع</button></div>
+<p><small>أبقِ الصفحة مفتوحة حتى تسمع التنبيه.</small></p>
+</section>
+<section id="v2" hidden>
+<div class="card"><select id="sub"><option>رياضيات</option><option>فيزياء</option><option>علوم</option><option>أخرى</option></select>
+<textarea id="err" placeholder="ما الخطأ؟ ولماذا وقعت فيه؟"></textarea><button id="adderr">أضف الخطأ</button></div>
+<div id="errs"></div>
+</section>
+<section id="v3" hidden>
+<div class="card" id="stats"></div>
+<div class="card"><input id="ach" placeholder="إنجاز جديد (مثلاً: أنهيت المتتاليات)"><button id="addach">🏆 سجّل</button></div>
+<div id="logs"></div>
+<div class="card">💾 النسخ الاحتياطي<textarea id="bk" placeholder="النسخة تظهر هنا، أو الصق نسخة لاسترجاعها"></textarea>
+<div class="bar"><button id="exp">إنشاء نسخة</button><button id="imp">استرجاع</button></div><small id="msg"></small></div>
+</section>
+<section id="v4" hidden>
+<a href="https://eddirasa.com/bac-solutions/" target="_blank" rel="noopener">📂 كل السنوات والمواد مع الحلول</a>
+<div id="years"></div>
+<p><small>المواقع خارجية (الدراسة الجزائري) وتحتاج إلى الإنترنت.</small></p>
+</section>
+<p><small>بياناتك محفوظة على هذا الجهاز فقط. خذ نسخة احتياطية من حين لآخر.</small></p>
+</main>
+<script>
+const N=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const C={s:['#2e9e6b','🧬 علوم'],m:['#3b7ddd','📐 رياضيات'],p:['#e8833a','⚡ فيزياء'],g:['#8b5cd6','🏋️ صالة'],l:['#d4a72c','📖 مواد أخرى'],r:['#8a8f9c','🔁 أخرى']};
+const t=(k,n,h)=>({k,n,h,d:false});
+const A='11:00 – 14:00',B='15:00 – 18:00',E='المساء';
+const gym=t('g','🏋️ الصالة','9:00'),night=t('r','🔁 تعويض ما فات','الليل');
+const base=[
+[gym,t('s','🧬 علوم 3سا',A),t('m','📐 رياضيات 3سا',B),t('l','إنجليزية 30د',E)],
+[t('p','⚡ فيزياء 3سا',A),t('l','تاريخ 1سا',B),t('l','فرنسية 30د',E)],
+[gym,t('m','📐 رياضيات 3سا',A),t('s','🧬 علوم 2.5سا',B),t('l','عربية 1سا',E)],
+[gym,t('m','📐 رياضيات 3سا',A),t('s','🧬 علوم 3سا',B),t('l','عربية 1سا',E)],
+[t('p','⚡ فيزياء 3سا',A),t('g','🏋️ الصالة',B),t('l','جغرافيا 1سا + إنجليزية 30د (أسبوع بعد أسبوع)',E)],
+[t('r','🕌 صلاة الجمعة',A),t('p','⚡ فيزياء 2سا',B),t('l','إسلامية 1سا',E)],
+[gym,t('m','📐 رياضيات 2سا',A),t('s','🧬 علوم 2سا',B),t('l','فلسفة 1سا',E)]
+].map(d=>JSON.parse(JSON.stringify([...d,night])));
+const copy=o=>JSON.parse(JSON.stringify(o));
+const night2=t('r','🔁 تعويض ما فات','الليل'),ride=t('l','🚌 بطاقات في الطريق','6:00'),nap=t('r','😴 قيلولة 30د','14:30');
+const uni=copy(base);
+uni[1]=copy([ride,nap,t('p','⚡ فيزياء 2.5سا','16:00 – 18:30'),t('l','فرنسية 30د',E),night2]);
+uni[2]=copy([ride,nap,gym,t('m','📐 رياضيات 2.5سا','17:00 – 19:30'),t('l','عربية 1سا',E),night2]);
+uni[2][2].h='15:00';
+uni[3]=copy(uni[2]);uni[3][3]=t('s','🧬 علوم 2.5سا','17:00 – 19:30');
+const low=[t('s','مادة أساسية واحدة 1.5سا','متى استطعت'),t('r','🃏 بطاقات أو ملخصات 30د',E)];
+const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}};
+let P=read('plan',base);
+let S=Object.assign({mode:'n',U:uni,low:copy(low),lowOn:'',date:'',log:{},errs:[],ach:[],exam:'2027-06-06',pomo:0},read('bac',{}));
+let day=new Date().getDay(),ed=false,tab=0;
+const save=()=>{try{localStorage.setItem('plan',JSON.stringify(P));localStorage.setItem('bac',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const el=(tag,p={})=>Object.assign(document.createElement(tag),p);
+const iso=(d=new Date())=>d.toLocaleDateString('en-CA');
+function roll(){
+ if(S.date===iso())return;
+ [...P,...S.U,S.low].forEach(d=>d.forEach(x=>x.d=false));
+ S.date=iso();day=new Date().getDay();save();
+}
+const isLow=()=>S.lowOn===iso()&&day===new Date().getDay();
+const cur=()=>isLow()?S.low:(S.mode==='u'?S.U:P)[day];
+function record(){
+ if(day!==new Date().getDay())return;
+ const L=cur();S.log[iso()]={d:L.filter(x=>x.d).length,n:L.length};
+}
+function draw(){
+ roll();
+ const left=Math.ceil((new Date(S.exam)-new Date(iso()))/864e5);
+ const inp=el('input',{type:'date',value:S.exam,onchange:()=>{if(inp.value){S.exam=inp.value;save();draw()}}});
+ $('cd').replaceChildren(el('b',{textContent:`⏳ ${Math.max(left,0)} يوماً على البكالوريا`}),el('br'),el('small',{textContent:'التاريخ تقديري حتى تعلنه الوزارة، عدّله: '}),inp);
+ $('tabs').replaceChildren(...['اليوم','المؤقت','الأخطاء','السجل','المواضيع'].map((n,i)=>el('button',{textContent:n,className:i===tab?'on':'',onclick:()=>{tab=i;draw()}})));
+ for(let i=0;i<5;i++)$('v'+i).hidden=i!==tab;
+ const mode=(txt,on,f)=>el('button',{textContent:txt,className:on?'on':'',onclick:()=>{f();save();draw()}});
+ $('modes').replaceChildren(
+  mode('🏠 عطلة',S.mode==='n',()=>S.mode='n'),
+  mode('🎓 جامعة',S.mode==='u',()=>S.mode='u'),
+  mode('🪫 بلا طاقة',S.lowOn===iso(),()=>{S.lowOn=S.lowOn===iso()?'':iso();day=new Date().getDay()}));
+ $('days').replaceChildren(...N.map((n,i)=>el('button',{textContent:n,className:i===day?'on':'',onclick:()=>{day=i;draw()}})));
+ const L=cur();
+ $('list').replaceChildren(...L.map((x,i)=>{
+  const row=el('div',{className:'t'+(x.d?' done':'')}),body=el('div');
+  row.style.setProperty('--c',C[x.k][0]);
+  if(ed){
+   const n=el('input',{className:'f',value:x.n,oninput:()=>{x.n=n.value;save()}});
+   const h=el('input',{className:'f',value:x.h,oninput:()=>{x.h=h.value;save()}});
+   const s=el('select',{className:'f',onchange:()=>{x.k=s.value;save();draw()}});
+   for(const k in C)s.add(new Option(C[k][1],k));
+   s.value=x.k;body.append(n,h,s);
+   row.append(body,el('button',{textContent:'🗑️',onclick:()=>{L.splice(i,1);save();draw()}}));
+  }else{
+   const c=el('input',{type:'checkbox',checked:x.d,onchange:()=>{x.d=c.checked;record();save();draw()}});
+   body.append(el('b',{textContent:x.n}),el('br'),el('small',{textContent:x.h}));
+   row.append(c,body);
+  }
+  return row;
+ }));
+ const done=L.filter(x=>x.d).length;
+ $('pg').value=L.length?done/L.length:0;
+ $('count').textContent=`أنجزت ${done} من ${L.length}`;
+ $('edit').textContent=ed?'✅ حفظ':'✏️ تعديل';
+ $('errs').replaceChildren(...S.errs.map((e,i)=>{
+  const due=(Date.now()-e.t)>6048e5;
+  const c=el('div',{className:'card'});
+  c.append(el('b',{textContent:e.s+(due?' • 🔔 حان وقت مراجعته':'')}),el('div',{textContent:e.x}),el('small',{textContent:e.date+' '}),
+   el('button',{textContent:'راجعته',onclick:()=>{e.t=Date.now();save();draw()}}),
+   el('button',{textContent:'🗑️',onclick:()=>{S.errs.splice(i,1);save();draw()}}));
+  return c;
+ }));
+ let streak=0;const d=new Date();
+ if(!S.log[iso(d)]?.d)d.setDate(d.getDate()-1);
+ while(S.log[iso(d)]?.d){streak++;d.setDate(d.getDate()-1)}
+ const all=Object.values(S.log).reduce((a,x)=>a+x.d,0);
+ $('stats').textContent=`🔥 أيام متتالية: ${streak} • ✅ مهام منجزة: ${all} • ⏱️ حصص 50د: ${S.pomo}`;
+ const lines=[...S.ach.map(a=>[a.date,'🏆 '+a.x]),...Object.entries(S.log).map(([k,v])=>[k,`أنجزت ${v.d} من ${v.n}`])].sort((a,b)=>b[0].localeCompare(a[0]));
+ $('logs').replaceChildren(...lines.map(([k,v])=>el('div',{className:'card',textContent:k+' — '+v})));
+}
+$('edit').onclick=()=>{ed=!ed;draw()};
+$('add').onclick=()=>{cur().push(t('r','مهمة جديدة',E));ed=true;save();draw()};
+$('clear').onclick=()=>{cur().forEach(x=>x.d=false);record();save();draw()};
+$('adderr').onclick=()=>{const x=$('err').value.trim();if(!x)return;S.errs.unshift({s:$('sub').value,x,t:Date.now(),date:iso()});$('err').value='';save();draw()};
+$('addach').onclick=()=>{const x=$('ach').value.trim();if(!x)return;S.ach.push({x,date:iso()});$('ach').value='';save();draw()};
+$('exp').onclick=()=>{$('bk').value=JSON.stringify({P,S});$('bk').select();$('msg').textContent='انسخ النص واحفظه في ملاحظاتك.'};
+$('imp').onclick=()=>{try{const o=JSON.parse($('bk').value);if(o.P.length!==7||!o.S.log)throw 0;P=o.P;S=o.S;save();draw();$('msg').textContent='تم الاسترجاع.'}catch(e){$('msg').textContent='النص ليس نسخة صالحة.'}};
+let tm=null,ac=null;
+function beep(){try{navigator.vibrate?.(600);const o=ac.createOscillator();o.connect(ac.destination);o.start();o.stop(ac.currentTime+1)}catch(e){}}
+function run(min,label,next){
+ clearInterval(tm);try{ac=ac||new AudioContext();ac.resume()}catch(e){}
+ const end=Date.now()+min*6e4;$('phase').textContent=label;
+ const tick=()=>{const r=Math.max(0,Math.round((end-Date.now())/1000));
+  $('clock').textContent=String(Math.floor(r/60)).padStart(2,'0')+':'+String(r%60).padStart(2,'0');
+  if(!r){clearInterval(tm);beep();next()}};
+ tick();tm=setInterval(tick,500);
+}
+$('go').onclick=()=>run(50,'دراسة، أبعد الهاتف',()=>{S.pomo++;save();draw();run(10,'راحة',()=>$('phase').textContent='انتهت الراحة، ابدأ من جديد')});
+$('stop').onclick=()=>{clearInterval(tm);$('clock').textContent='50:00';$('phase').textContent=''};
+$('exam').onclick=()=>{const m=+$('mins').value;if(m>0)run(m,'موضوع كامل، دون توقف',()=>$('phase').textContent='انتهى الوقت، صحّح الآن')};
+for(const y of [2026,2025,2024])$('years').append(el('a',{href:`https://eddirasa.com/tag/${encodeURIComponent('مواضيع-بكالوريا-'+y+'-علوم-تجريبية')}/`,target:'_blank',rel:'noopener',textContent:`📄 بكالوريا ${y} — علوم تجريبية`}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.date!==iso())draw()});
+draw();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
